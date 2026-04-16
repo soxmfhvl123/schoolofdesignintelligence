@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School of Design Intelligence Grid Experiment</title>
+  <style>
+    @font-face {
+      font-family: 'Helvetica Now Display';
+      src: local('Helvetica Now Display Medium'), local('HelveticaNowDisplay-Medium');
+      font-weight: 500;
+    }
+
+    :root {
+      --sidebar-bg: #000000;
+      --sidebar-border: #333333;
+      --sidebar-text: #ffffff;
+      --sidebar-muted: #888888;
+      --background: #111111;
+      --accent: #ffffff;
+      --accent-text: #000000;
+      --panel-width: 380px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--background);
+      color: #fff;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: var(--panel-width);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      border-right: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .sidebar-header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.3;
+    }
+
+    .sidebar-header p {
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .controls {
+      padding: 24px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .controls::-webkit-scrollbar { width: 6px; }
+    .controls::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sidebar-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border-bottom: 1px solid #222;
+      padding-bottom: 8px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-group label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--sidebar-text);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-group label span {
+      color: var(--sidebar-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 14px;
+      width: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      margin-top: -5px;
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 3px;
+      cursor: pointer;
+      background: #444;
+      border-radius: 2px;
+    }
+
+    select, input[type=text], textarea {
+      width: 100%;
+      padding: 12px;
+      background: #111;
+      border: 1px solid #333;
+      color: white;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type=text]:focus, textarea:focus {
+      border-color: #666;
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-group button {
+      flex: 1;
+      padding: 10px;
+    }
+
+    .action-panel {
+      padding: 24px;
+      border-top: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    button {
+      padding: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover { background: #ddd; }
+    button:active { transform: scale(0.98); }
+
+    button.btn-dark {
+      background: #222;
+      color: #fff;
+      border: 1px solid #333;
+    }
+    button.btn-dark:hover { background: #333; }
+    button.btn-dark.active { background: #fff; color: #000; }
+
+    .main-content {
+      flex: 1;
+      position: relative;
+      background: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-image: radial-gradient(#333 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .output-wrapper {
+      position: relative;
+      background: #ffffff;
+      box-shadow: 0 0 100px rgba(0,0,0,0.5);
+      transition: width 0.3s, height 0.3s, max-width 0.3s;
+    }
+
+    .output-wrapper[data-ratio="fill"] {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      box-shadow: none;
+    }
+    .output-wrapper[data-ratio="1:1"] { width: 90vmin; height: 90vmin; }
+    .output-wrapper[data-ratio="16:9"] { width: 90vw; max-width: 1400px; aspect-ratio: 16/9; height: auto; }
+    .output-wrapper[data-ratio="9:16"] { height: 90vh; max-height: 1200px; aspect-ratio: 9/16; width: auto; }
+    .output-wrapper[data-ratio="4:3"] { width: 85vw; max-width: 1200px; aspect-ratio: 4/3; height: auto; }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .rec-overlay {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: rgba(255,0,0,0.8);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 1; }
+      to { opacity: 0.5; }
+    }
+
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+  <!-- Controls -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>School of Design Intelligence<br>Grid Experiment</h1>
+      <p>Extreme Wave Topologies</p>
+    </div>
+    
+    <div class="controls">
+      <div class="control-section">
+        <div class="section-title">Canvas Setup</div>
+        <div class="control-group">
+          <label>Aspect Ratio</label>
+          <select id="ctrl-ratio">
+            <option value="fill">Fill Screen (Free)</option>
+            <option value="16:9">16:9 (Landscape)</option>
+            <option value="9:16">9:16 (Portrait)</option>
+            <option value="1:1">1:1 (Square)</option>
+            <option value="4:3">4:3 (Standard)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Camera Presets (Drag canvas to Orbit)</label>
+          <div class="btn-group">
+            <button class="btn-dark" id="btn-cam-top">Top</button>
+            <button class="btn-dark active" id="btn-cam-center">Center</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">Extreme Physics & Terrain</div>
+        <div class="control-group">
+          <label>Wave Topography</label>
+          <select id="ctrl-waveType">
+            <optgroup label="Organic & Alien">
+              <option value="alien">Alien Surface (High Freq Noise)</option>
+              <option value="brain">Neural Brain (Synapse Network)</option>
+              <option value="lava">Boiling Lava (Complex Noise)</option>
+              <option value="noise">Terrain Noise (Pseudo-Random)</option>
+              <option value="dunes">Desert Dunes (Absolute Waves)</option>
+              <option value="mercury">Liquid Mercury (Gooey Fluid)</option>
+              <option value="tentacles">Alien Tentacles (Worm Swarm)</option>
+              <option value="mold">Parasitic Mold (Bumpy Spores)</option>
+              <option value="sponge">Trypo Sponge (Deep Sinking Poles)</option>
+              <option value="biocell">Mutating Bio-Cell (Cellular Split)</option>
+              <option value="veins">Carnage Veins (Organic Ridges)</option>
+            </optgroup>
+            <optgroup label="Geometric & Sci-Fi">
+              <option value="glitch">Glitch Spikes (Technological)</option>
+              <option value="matrix">Matrix (Stepped Cyber Columns)</option>
+              <option value="shatter">Shattered Planes (Glass Break)</option>
+              <option value="hypercube">Hypercube (Intersecting Geometry)</option>
+              <option value="warp">Space Warp (Fabric Bending)</option>
+              <option value="origami">Origami Folds (Triangle Waves)</option>
+              <option value="circuit">Cyber Circuit (90-degree Grid)</option>
+              <option value="honeycomb">Hexagonal Hive (6-Sided Towers)</option>
+            </optgroup>
+            <optgroup label="Chaotic Forces">
+              <option value="storm">Magnetic Storm (Turbulence)</option>
+              <option value="wormhole">Wormhole (Spiral Singularity)</option>
+              <option value="blackhole">Blackhole (Extreme Drop)</option>
+              <option value="abyss">The Abyss (Noise Crater)</option>
+              <option value="quantum">Quantum Static (High Freq Jitter)</option>
+              <option value="pulse">EKG Pulse (Heartbeat Spike)</option>
+            </optgroup>
+            <optgroup label="Classic Physics">
+              <option value="crater">Crater Impact</option>
+              <option value="gravity">Gravity Well</option>
+              <option value="vortex">Vortex Spiral</option>
+              <option value="cymatics">Cymatics Resonance</option>
+              <option value="ripple">Classic Ripple</option>
+            </optgroup>
+          </select>
+        </div>
+        
+        <div class="control-group">
+          <label>Grid Density <span id="val-gridSize">80</span></label>
+          <input type="range" id="ctrl-gridSize" min="30" max="250" value="80">
+        </div>
+        <div class="control-group">
+          <label>Amplitude (Power) <span id="val-amp">80</span></label>
+          <input type="range" id="ctrl-amp" min="0" max="400" value="80">
+        </div>
+        <div class="control-group">
+          <label>Radius (Spread) <span id="val-radius">120</span></label>
+          <input type="range" id="ctrl-radius" min="20" max="500" value="120">
+        </div>
+        <div class="control-group">
+          <label>Animation Speed <span id="val-speed">15</span></label>
+          <input type="range" id="ctrl-speed" min="0" max="150" value="15">
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">Overlay Effects & Text</div>
+        <div class="control-group">
+          <label>Overlaid Text</label>
+          <textarea id="ctrl-text" placeholder="Enter text...">Design&#10;Intelligence</textarea>
+        </div>
+        <div class="control-group">
+          <label>Font Size <span id="val-fontSize">64</span></label>
+          <input type="range" id="ctrl-fontSize" min="20" max="300" value="64">
+        </div>
+        <div class="control-group">
+          <label>Vignette Fade <span id="val-vignette">0.6</span></label>
+          <input type="range" id="ctrl-vignette" min="0" max="1.0" value="0.6" step="0.05">
+        </div>
+      </div>
+    </div>
+
+    <div class="action-panel">
+      <button class="btn-dark" id="btn-pause">⏸ Pause Animation</button>
+      <button id="btn-export">Export PNG 📷</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-dark" id="btn-record-free" style="flex:1;">Free Record 🎥</button>
+        <button id="btn-record-loop" style="flex:1;">Loop Record (4s) 🔁</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main View -->
+  <main class="main-content">
+    <div class="output-wrapper" id="canvas-container" data-ratio="fill">
+      <canvas id="output-canvas"></canvas>
+      <div id="rec-status" class="rec-overlay">● RECORDING</div>
+    </div>
+  </main>
+
+  <script>
+    const updateVal = (id, val) => document.getElementById(id).textContent = val;
+    const bindSync = (el, id) => el.addEventListener('input', e => {
+      updateVal(id, e.target.value);
+      if (id === 'val-gridSize') rebuildGeometry(); 
+    });
+    
+    bindSync(document.getElementById('ctrl-gridSize'), 'val-gridSize');
+    bindSync(document.getElementById('ctrl-amp'), 'val-amp');
+    bindSync(document.getElementById('ctrl-radius'), 'val-radius');
+    bindSync(document.getElementById('ctrl-speed'), 'val-speed');
+    bindSync(document.getElementById('ctrl-fontSize'), 'val-fontSize');
+    bindSync(document.getElementById('ctrl-vignette'), 'val-vignette');
+
+    const ctrlRatio = document.getElementById('ctrl-ratio');
+    const ctrlWaveType = document.getElementById('ctrl-waveType');
+    const ctrlGridSize = document.getElementById('ctrl-gridSize');
+    const ctrlAmp = document.getElementById('ctrl-amp');
+    const ctrlRadius = document.getElementById('ctrl-radius');
+    const ctrlSpeed = document.getElementById('ctrl-speed');
+    const ctrlText = document.getElementById('ctrl-text');
+    const ctrlFontSize = document.getElementById('ctrl-fontSize');
+    const ctrlVignette = document.getElementById('ctrl-vignette');
+    
+    const container = document.getElementById('canvas-container');
+    const outputCanvas = document.getElementById('output-canvas');
+    const outCtx = outputCanvas.getContext('2d');
+    const recStatus = document.getElementById('rec-status');
+    
+    ctrlRatio.addEventListener('change', (e) => {
+      container.setAttribute('data-ratio', e.target.value);
+      setTimeout(resize, 350); 
+    });
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xffffff);
+
+    const camera = new THREE.PerspectiveCamera(40, 16/9, 0.1, 2000);
+    camera.position.set(0, -90, 80);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    const controls = new THREE.OrbitControls(camera, outputCanvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    document.getElementById('btn-cam-top').addEventListener('click', () => {
+      camera.position.set(0, 0, 150);
+      controls.target.set(0,0,0);
+      document.getElementById('btn-cam-top').classList.add('active');
+      document.getElementById('btn-cam-center').classList.remove('active');
+    });
+    document.getElementById('btn-cam-center').addEventListener('click', () => {
+      camera.position.set(0, -90, 80);
+      controls.target.set(0,0,0);
+      document.getElementById('btn-cam-center').classList.add('active');
+      document.getElementById('btn-cam-top').classList.remove('active');
+    });
+
+    let planeGeometry, wireframeBox, solidMesh;
+    const canvasSize = 400; 
+
+    function rebuildGeometry() {
+      if (solidMesh) scene.remove(solidMesh);
+      if (wireframeBox) scene.remove(wireframeBox);
+
+      const segments = parseInt(ctrlGridSize.value);
+      planeGeometry = new THREE.PlaneGeometry(canvasSize, canvasSize, segments, segments);
+      
+      const matSolid = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      solidMesh = new THREE.Mesh(planeGeometry, matSolid);
+      scene.add(solidMesh);
+
+      const matWire = new THREE.MeshBasicMaterial({ color: 0x999999, wireframe: true });
+      wireframeBox = new THREE.Mesh(planeGeometry, matWire);
+      scene.add(wireframeBox);
+    }
+    rebuildGeometry();
+
+    let isPaused = false;
+    let globalTime = 0;
+    let lastTime = performance.now();
+    let isLoopRecording = false;
+
+    document.getElementById('btn-pause').addEventListener('click', (e) => {
+      isPaused = !isPaused;
+      e.target.textContent = isPaused ? "▶ Resume Animation" : "⏸ Pause Animation";
+      if (!isPaused) {
+        lastTime = performance.now();
+        requestAnimationFrame(renderLoop);
+      }
+    });
+
+    function resize() {
+      const rect = container.getBoundingClientRect();
+      const pr = Math.max(window.devicePixelRatio || 1, 2);
+      
+      outputCanvas.width = rect.width * pr;
+      outputCanvas.height = rect.height * pr;
+      
+      renderer.setSize(rect.width, rect.height);
+      renderer.setPixelRatio(pr);
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+
+      if(isPaused) drawScene(globalTime);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function sin(x) { return Math.sin(x); }
+    function cos(x) { return Math.cos(x); }
+    function abs(x) { return Math.abs(x); }
+    function exp(x) { return Math.exp(x); }
+
+    function drawScene(explicitTime) {
+      controls.update();
+
+      const amp = parseFloat(ctrlAmp.value);
+      const rad = parseFloat(ctrlRadius.value);
+      const waveType = ctrlWaveType.value;
+
+      const pos = planeGeometry.attributes.position;
+      const radSq = rad * rad;
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const distSq = x*x + y*y;
+        const dist = Math.sqrt(distSq);
+
+        let z = 0;
+        const dropoff = Math.exp(-distSq / (Math.max(1, radSq) * 1.5));
+        const t = explicitTime;
+
+        switch(waveType) {
+          // Organic & Alien
+          case 'alien': z = sin(distSq*0.001 - t*5) * amp * dropoff + sin(x*0.1 + t*3)*5; break;
+          case 'brain': z = sin(x*0.05 + sin(y*0.05 + t*2)) * sin(y*0.05 + sin(x*0.05 - t*2)) * amp * dropoff; break;
+          case 'lava': z = (sin(x*0.02 + t) + sin(y*0.03 - t) + sin((x+y)*0.01 + t*2)) * amp * 0.5 * dropoff; break;
+          case 'noise': z = sin(x*0.03 + t) * cos(y*0.03 - t) * sin((x+y)*0.02) * amp * dropoff; break;
+          case 'dunes': z = (abs(sin(x*0.05 + t)) + abs(sin(y*0.05 - t))) * amp * 0.5 * dropoff; break;
+          case 'mercury': z = Math.pow((sin(dist*0.1 - t*3) + sin(x*0.1 + t*2) + cos(y*0.1 - t*2)) / 3, 5) * amp * 3 * dropoff; break;
+          case 'tentacles': z = sin(x*0.2 + sin(y*0.1 + t*2)) * Math.pow(cos(y*0.2 + sin(x*0.1 - t*3)), 2) * amp * dropoff; break;
+          case 'mold': z = Math.pow(sin(x*0.4 + t)*cos(y*0.4 - t), 4) * Math.abs(sin(dist*0.05 + t*2)) * amp * 3 * dropoff; break;
+          case 'sponge': z = -Math.pow(Math.abs(Math.sin(x*0.3 + t*2) * Math.sin(y*0.3 - t*2)), 8) * amp * dropoff; break;
+          case 'biocell': z = Math.pow(Math.abs(sin(x*0.1 + t) + cos(y*0.1 - t) + sin((x+y)*0.05 + t*2))/3, 3) * amp * 2 * dropoff; break;
+          case 'veins': z = Math.sqrt(Math.abs(sin(dist*0.03 - t*3)*cos(x*0.05 + t*2)*sin(y*0.05 - t))) * amp * dropoff; break;
+          
+          // Geometric & Sci-Fi
+          case 'glitch': z = (abs(sin(x*0.5 + t*5)*cos(y*0.5 - t*3)) > 0.8) ? (amp * dropoff * abs(sin(x*y*0.1 + t*7))) : 0; break;
+          case 'matrix': z = Math.round(sin(x*0.05 + t)*sin(y*0.05 + t)*3)/3 * amp * dropoff; break;
+          case 'shatter': 
+            let shX = Math.round(x*0.1 + t * (2 / Math.PI));
+            let shY = Math.round(y*0.1 - t * (2 / Math.PI));
+            z = (((shX % 2) + 2) % 2 === ((shY % 2) + 2) % 2) ? amp*dropoff : -amp*0.2*dropoff; 
+            break;
+          case 'hypercube': z = Math.max(sin(x*0.05 - t*3), cos(y*0.05 + t*3)) * amp * dropoff; break;
+          case 'warp': z = (x*x - y*y) * 0.001 * dropoff * (amp * 0.1) * sin(t); break;
+          case 'origami': z = (Math.asin(sin(x*0.1 + t*2)) + Math.asin(cos(y*0.1 - t*2))) * amp * 0.5 * dropoff; break;
+          case 'circuit': 
+            let cx = Math.sin(x*0.1 + t*2); let cy = Math.cos(y*0.1 - t*2);
+            z = (Math.abs(cx) > 0.9 || Math.abs(cy) > 0.9) ? (amp * dropoff * (cx+cy)) : 0; 
+            break;
+          case 'honeycomb': 
+            let hexVal = Math.sin(x*0.1 + t*2)*Math.cos(y*0.057) + Math.sin(x*0.05)*Math.cos(y*0.115 - t*3);
+            z = Math.round(hexVal) * amp * 0.5 * dropoff;
+            break;
+          
+          // Chaotic Forces
+          case 'storm': z = (sin(dist*0.1 - t*8) * cos(Math.atan2(y,x)*5 + t*5)) * amp * dropoff; break;
+          case 'wormhole': 
+            let ang = Math.atan2(y,x);
+            z = sin(ang*8 - t*10 + dist*0.1) * amp * dropoff; 
+            break;
+          case 'blackhole': z = dist < rad ? -amp * Math.pow((rad-dist)/rad, 3) : 0; break;
+          case 'abyss': z = -amp * dropoff + sin(distSq*0.005 - t*10) * (amp*0.3) * dropoff; break;
+          case 'quantum': z = sin(x*0.2 * sin(t) + y*0.2 * cos(t)) * amp * dropoff; break;
+          case 'pulse': z = Math.pow(Math.cos((x+y)*0.05 - t*2), 30) * amp * (1 + sin(dist*0.1)*0.5) * dropoff; break;
+
+          // Classic Physics
+          case 'crater': z = -amp * dropoff + (amp*0.5)*exp(-distSq/(radSq*0.2)) + sin(t*2 + dist*0.05) * 5 * dropoff; break;
+          case 'gravity': z = -amp * dropoff + sin(t*3 + dist*0.02) * (amp*0.1) * dropoff; break;
+          case 'vortex': z = sin(Math.atan2(y,x)*3 + dist*0.05 - t*4) * amp * dropoff; break;
+          case 'cymatics': z = (sin(dist*0.1 - t*5) + sin(dist*0.15 + t*3)) * amp * 0.5 * dropoff; break;
+          case 'ripple': z = sin(dist*0.1 - t*5) * amp * dropoff; break;
+        }
+        pos.setZ(i, z);
+      }
+      pos.needsUpdate = true;
+      planeGeometry.computeVertexNormals();
+
+      renderer.render(scene, camera);
+
+      const w = outputCanvas.width;
+      const h = outputCanvas.height;
+      outCtx.clearRect(0, 0, w, h);
+      outCtx.drawImage(renderer.domElement, 0, 0, w, h);
+
+      // Vignette
+      const vignetteIntensity = parseFloat(ctrlVignette.value);
+      if (vignetteIntensity > 0) {
+        const maxRad = Math.sqrt(w*w + h*h) / 2;
+        const cx = w/2;
+        const cy = h/2;
+        const grad = outCtx.createRadialGradient(cx, cy, maxRad * (1 - vignetteIntensity), cx, cy, maxRad);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(1, 'rgba(255,255,255,1)');
+        outCtx.fillStyle = grad;
+        outCtx.fillRect(0, 0, w, h);
+      }
+
+      // Text Overlay
+      const text = ctrlText.value;
+      if (text.trim().length > 0) {
+        const pr = Math.max(window.devicePixelRatio || 1, 2);
+        const fontSize = parseInt(ctrlFontSize.value) * pr;
+        outCtx.font = `500 ${fontSize}px "Helvetica Now Display", "Helvetica", sans-serif`;
+        outCtx.textAlign = 'center';
+        outCtx.textBaseline = 'middle';
+        
+        const lines = text.split('\n');
+        const lineHeight = fontSize * 1.2;
+        const totalHeight = (lines.length - 1) * lineHeight;
+        const startY = (h / 2) - (totalHeight / 2);
+
+        outCtx.fillStyle = '#000000';
+        lines.forEach((line, i) => {
+          outCtx.fillText(line, w/2, startY + (i * lineHeight));
+        });
+      }
+    }
+
+    function renderLoop(timestamp) {
+      if (isLoopRecording) return;
+
+      if (!isPaused) {
+        const dt = timestamp - lastTime;
+        lastTime = timestamp;
+        globalTime += parseFloat(ctrlSpeed.value) * 0.001;
+      }
+      
+      drawScene(globalTime);
+
+      if (!isPaused) requestAnimationFrame(renderLoop);
+    }
+
+    // --- Media Export Logistics ---
+    document.getElementById('btn-export').addEventListener('click', () => {
+      drawScene(globalTime);
+      const link = document.createElement('a');
+      link.download = `sdi_image_${Date.now()}.png`;
+      link.href = outputCanvas.toDataURL('image/png', 1.0);
+      link.click();
+    });
+
+    let mediaRecorder;
+    let recordedChunks = [];
+    
+    const btnFree = document.getElementById('btn-record-free');
+    btnFree.addEventListener('click', () => {
+      if(!mediaRecorder || mediaRecorder.state === 'inactive') {
+        startRecording('free');
+      } else {
+        stopRecording();
+      }
+    });
+
+    const btnLoop = document.getElementById('btn-record-loop');
+    btnLoop.addEventListener('click', () => {
+      if(!mediaRecorder || mediaRecorder.state === 'inactive') {
+        startLoopRecording();
+      }
+    });
+
+    function startRecording(type) {
+      const stream = outputCanvas.captureStream(60);
+      
+      let mimeType = 'video/webm; codecs=vp9';
+      let extension = 'webm';
+      
+      // Try native MP4 (Supported perfectly in Safari and upcoming Chrome builds)
+      if (MediaRecorder.isTypeSupported('video/mp4')) {
+        mimeType = 'video/mp4';
+        extension = 'mp4';
+      } else if (MediaRecorder.isTypeSupported('video/mp4; codecs="avc1.4d002a"')) {
+        mimeType = 'video/mp4; codecs="avc1.4d002a"';
+        extension = 'mp4';
+      }
+
+      mediaRecorder = new MediaRecorder(stream, { mimeType: mimeType });
+      mediaRecorder.ondataavailable = e => { if(e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const finalType = (recordedChunks[0] && recordedChunks[0].type) ? recordedChunks[0].type : mimeType;
+        const blob = new Blob(recordedChunks, { type: finalType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `sdi_recording_${Date.now()}.${extension}`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        recordedChunks = [];
+        
+        btnFree.textContent = "Free Record 🎥";
+        btnFree.classList.remove('active');
+        btnLoop.textContent = "Loop Record (4s) 🔁";
+        recStatus.style.display = 'none';
+      };
+      mediaRecorder.start();
+      recStatus.style.display = 'block';
+
+      if (type === 'free') {
+        btnFree.textContent = "Stop (🔴)";
+        btnFree.classList.add('active');
+        isPaused = false; 
+        document.getElementById('btn-pause').textContent = "⏸ Pause Animation";
+        requestAnimationFrame(renderLoop);
+      }
+    }
+
+    function stopRecording() {
+      if(mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    }
+
+    function startLoopRecording() {
+      isLoopRecording = true;
+      btnLoop.textContent = "Recording Loop... ⏳";
+      btnFree.disabled = true;
+
+      startRecording('loop');
+      
+      const loopDurationMs = 4000; 
+      const startTime = performance.now();
+
+      function recordPerfectLoop(now) {
+        let elapsed = now - startTime;
+        let progress = elapsed / loopDurationMs;
+
+        if (progress >= 1.0) {
+          stopRecording();
+          isLoopRecording = false;
+          btnFree.disabled = false;
+          lastTime = performance.now();
+          if(!isPaused) requestAnimationFrame(renderLoop);
+          return;
+        }
+
+        const loopTimeParam = progress * Math.PI * 2;
+        drawScene(loopTimeParam);
+        requestAnimationFrame(recordPerfectLoop);
+      }
+
+      requestAnimationFrame(recordPerfectLoop);
+    }
+
+    document.querySelectorAll('.sidebar input, .sidebar select, .sidebar textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        if (isPaused && !isLoopRecording) drawScene(globalTime);
+      });
+    });
+
+    resize();
+    requestAnimationFrame(renderLoop);
+
+  </script>
+</body>
+</html>

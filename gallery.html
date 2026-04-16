@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - School of Design Intelligence</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <a href="index.html" class="logo">school of design intelligence</a>
+        <div class="nav-links">
+            <a href="workshop.html" class="header-btn">Workshop</a>
+            <a href="gallery.html" class="header-btn">Gallery</a>
+            <a href="application.html" class="header-btn">Application</a>
+        </div>
+    </header>
+
+    <main class="content-container gallery-container first-section-no-hero">
+        <div class="gallery-grid">
+            
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post" data-wave="radial"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    인간의 창의성과 AI의 기술력이 결합하여 시각 커뮤니케이션의 패러다임을 바꾸는 새로운 개념입니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-2" data-wave="alien"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    데이터 기반의 AI와 공감 및 미적 판단력을 가진 인간 디자이너가 협력하여 만들어내는 상호보완적 결합을 의미합니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-3" data-wave="grid-glitch"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    단순히 시각 자산을 생산하는 제작자를 넘어, AI가 생성한 수많은 가능성 중 의미 있는 결과물을 조율하고 선택하는 디자이너의 새로운 역할입니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-4" data-wave="shatter"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    Midjourney와 같이 디자인 워크플로우를 자동화하고 변화시키는 기술적 동인입니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-5" data-wave="brain"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    디자인 과정에서의 불확실성과 실패를 통해 창의적 목소리를 찾는 과정의 중요성을 강조하며, AI로 인한 즉각적 해결의 위험성을 경고하는 개념입니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-6" data-wave="lava"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    AI 시스템의 작동 원리를 이해하고, 그 안에 내재된 편향성이나 윤리적 문제를 비판적으로 바라볼 수 있는 능력입니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-7" data-wave="terrain-noise"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    알고리즘의 편향성, 저작권, 지식재산권 등 AI 디자인 도입 시 반드시 고려해야 할 사회적 책임과 윤리적 가이드라인입니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-8" data-wave="dunes"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    AI가 쏟아내는 방대한 데이터와 이미지 속에서 가장 가치 있고 맥락에 맞는 결과물을 선별해내는 핵심 역량입니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-9" data-wave="hypercube"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    협상, 퍼실리테이션, 비판적 분석 등 AI가 대체할 수 없는 디자이너만의 고유한 인간적 기술입니다.
+                </div>
+            </div>
+
+            <div class="gallery-item-wrapper">
+                <div class="gallery-item">
+                    <canvas id="dynamic-wave-post-10" data-wave="matrix"></canvas>
+                </div>
+                <div class="gallery-caption">
+                    AI를 도구가 아닌 동역자(Co-creator)로 인식하고, 기술과 인간의 통찰이 조화롭게 공존하는 미래의 디자인 환경입니다.
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox-modal">
+        <span class="lightbox-close">&times;</span>
+        <img class="lightbox-content" id="lightbox-img" alt="Enlarged Post" style="display:none;">
+        <canvas class="lightbox-content" id="lightbox-canvas" width="1080" height="1080" style="display:none;"></canvas>
+        <video class="lightbox-content" id="lightbox-video" autoplay loop muted playsinline style="display:none;"></video>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
